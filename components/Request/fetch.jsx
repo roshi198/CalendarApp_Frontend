@@ -1,103 +1,29 @@
-import {useEffect, useState} from 'react';
-import {ActivityIndicator, FlatList, Text, View} from 'react-native';
-import {request_id} from "./post";
-import {useSyncExternalStore} from 'react';
-import {subscribeRequestId, getRequestId} from './post';
+const API_ROOT = (
+  process.env.EXPO_PUBLIC_FETCH_ADDRESS || "http://127.0.0.1:8000/rooms/"
+).replace(/\/$/, "");
 
-let ext_responses
+export async function apiRequest(path, options = {}) {
+  const response = await fetch(`${API_ROOT}/${path.replace(/^\//, "")}`, {
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options,
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok)
+    throw new Error(
+      body.detail || body.error || `Request failed (${response.status})`,
+    );
+  return body;
+}
+
+export const fetchEvents = () => apiRequest("events");
+export const fetchRequests = () => apiRequest("req_json");
+export const fetchResponses = () => apiRequest("res_json");
 
 export let request_fetch = 0;
-let listeners = [];
-
-export const setRequestFetch = (val) => {
-    request_fetch = val;
-    listeners.forEach(l => l(val));
-};
-
+const listeners = [];
+export const setRequestFetch = (value) => { request_fetch = value; listeners.forEach((listener) => listener(value)); };
 export const getFetchRequest = () => request_fetch;
-
-export const subscribeFetchRequest = (listener) => {
-    listeners.push(listener);
-    return () => {
-        listeners = listeners.filter(l => l !== listener);
-    };
-};
-
-export const FetchResponse = () => {
-    const requestId = useSyncExternalStore(subscribeRequestId, getRequestId);
-    const [idResponse, setIdResponse] = useState(["", False, False]);
-
-    useEffect(() => {
-        if (requestId === 0) return;
-        (async () => {
-            try {
-                const response = await fetch(process.env.REACT_APP_FETCH_ADDRESS + "req_json");
-                const res_json = await response.json();
-                const res_match = res_json.voice_requests.find(v => v.id === requestId);
-                if (res_match) setIdResponse(res_match.ai_response, res_match.need_context, res_match.need_confirm)
-                setRequestFetch(res_json)
-            } catch (error) {
-                console.error(error);
-            }
-
-        })();
-    }, [requestId]);
-
-
-    return (
-        idResponse
-    );
-
-}
-
-export const FetchExtraction = () => {
-    const requestId = useSyncExternalStore(subscribeRequestId, getRequestId);
-    const [idExtraction, setIdExtraction] = useState([0, 0, 0, 0, 0]);
-
-    useEffect(() => {
-        if (requestId === 0) return;
-        (async () => {
-            try {
-                const extraction = await fetch(process.env.REACT_APP_FETCH_ADDRESS+"res_json");
-                const ext_json = await extraction.json();
-                const ext_match = ext_json.responses.find(v => v.id === requestId);
-                if (ext_match) setIdExtraction([
-                    (!ext_match.day ? "" : ext_match.day),
-                    (!ext_match.month ? "" : ext_match.month),
-                    (!ext_match.year ? "" : ext_match.year),
-                    (!ext_match.hours ? "" : ext_match.hours),
-                    (!ext_match.minutes ? "" : ext_match.minutes)]
-                );
-            } catch (error) {
-                console.error(error);
-            }
-
-        })();
-    }, [requestId]);
-
-
-    return (
-        idExtraction
-    );
-
-}
-
-export function FetchAllExtraction() {
-    (async () => {
-        try {
-            const extraction = await fetch(process.env.REACT_APP_FETCH_ADDRESS+"res_json");
-            const ext_json = await extraction.json();
-            ext_responses = ext_json.responses
-
-        } catch (error) {
-            console.error(error);
-        }
-
-    })();
-
-
-    return (
-        ext_responses
-    );
-
-}
+export const subscribeFetchRequest = (listener) => { listeners.push(listener); return () => listeners.splice(listeners.indexOf(listener), 1); };
+export const FetchResponse = () => null;
+export const FetchExtraction = () => null;
+export const FetchAllExtraction = () => null;

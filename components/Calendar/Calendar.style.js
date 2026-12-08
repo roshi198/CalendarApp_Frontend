@@ -153,5 +153,39 @@ export const s = StyleSheet.create({
         paddingVertical: 0,
         flexGrow: 1,            
     },
+    voiceContent: {
+        alignItems: "center",
+        width: 270,
+        marginTop: 7,
+    },
+    aiResponseBubble: {
+        maxWidth: 255,
+        marginTop: 6,
+        paddingHorizontal: 12,
+        paddingVertical: 7,
+        borderRadius: 16,
+        backgroundColor: "#e8e9ea",
+    },
+    aiResponseText: {
+        color: "#4f555a",
+        fontSize: 11,
+        textAlign: "center",
+    },
+    placeholderPage: {
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+        paddingBottom: 80,
+    },
+    placeholderTitle: {
+        color: "#303438",
+        fontSize: 32,
+        fontWeight: "700",
+    },
+    placeholderSubtitle: {
+        color: "#70757a",
+        fontSize: 15,
+        marginTop: 8,
+    },
     
 });
